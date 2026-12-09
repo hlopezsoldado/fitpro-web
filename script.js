@@ -232,28 +232,33 @@ function recalculate1RM() {
     }
 }
 
-// 8. MODAL DE DESCARGA
-function openDownloadModal() {
-    const modal = document.getElementById('download-modal');
+// 8. MODAL DE ACCESO EN GOOGLE PLAY
+function openPlayStoreModal() {
+    const modal = document.getElementById('playstore-modal');
     modal.classList.remove('hidden');
     modal.classList.add('flex');
 }
 
-function closeDownloadModal() {
-    const modal = document.getElementById('download-modal');
+function closePlayStoreModal() {
+    const modal = document.getElementById('playstore-modal');
     modal.classList.add('hidden');
     modal.classList.remove('flex');
 }
 
-function triggerSimulatedApkDownload() {
-    const btn = document.getElementById('modal-download-btn');
-    const fb = document.getElementById('download-feedback');
-    btn.textContent = '✓ FITPRO-v2.4-release.apk listo';
-    fb.classList.remove('hidden');
+function goToTesterSignup() {
+    closePlayStoreModal();
+    const waitlistSection = document.getElementById('waitlist');
+    if (waitlistSection) {
+        waitlistSection.scrollIntoView({ behavior: 'smooth' });
+        setTimeout(() => {
+            const emailInput = document.getElementById('wl-email');
+            if (emailInput) emailInput.focus();
+        }, 500);
+    }
 }
 
-document.getElementById('download-modal').addEventListener('click', function (e) {
-    if (e.target === this) closeDownloadModal();
+document.getElementById('playstore-modal').addEventListener('click', function (e) {
+    if (e.target === this) closePlayStoreModal();
 });
 
 // 9. PLANES MENSUAL / ANUAL (FITPRO+)
@@ -299,7 +304,9 @@ function initWaitlistState() {
         if (saved) {
             const data = JSON.parse(saved);
             showWaitlistConfirmation(data.email, data.code);
-            document.getElementById('waitlist-counter').textContent = String(baseWaitlistCount + 1);
+            const counterEl = document.getElementById('waitlist-counter');
+            counterEl.dataset.target = String(baseWaitlistCount + 1);
+            counterEl.textContent = String(baseWaitlistCount + 1);
             document.getElementById('tester-slots-left').textContent = '11 plazas abiertas';
         }
     } catch (_) {}
@@ -423,6 +430,255 @@ document.getElementById('privacy-modal').addEventListener('click', function (e) 
     if (e.target === this) closePrivacyModal();
 });
 
-// Inicializar valores de calculadora y estado de lista de espera
+// =====================================================================
+// 12. MAPA ANATÓMICO INTERACTIVO DE RANGOS MUSCULARES (FITPRO)
+// =====================================================================
+const FITPRO_RANKS = [
+    {
+        name: 'Iniciado',
+        short: 'INICIADO',
+        level: 'NIVEL I',
+        color: '#71717A',
+        textColor: '#FFFFFF',
+        bonus: '+50 🪙',
+        caption: 'Primeras sesiones registradas · Construyendo base técnica.'
+    },
+    {
+        name: 'Constante',
+        short: 'CONSTANTE',
+        level: 'NIVEL II',
+        color: '#22C55E',
+        textColor: '#000000',
+        bonus: '+100 🪙',
+        caption: 'Adherencia semanal consolidada · Músculos activados.'
+    },
+    {
+        name: 'Intermedio',
+        short: 'INTERMEDIO',
+        level: 'NIVEL III',
+        color: '#06B6D4',
+        textColor: '#000000',
+        bonus: '+150 🪙',
+        caption: 'Sobrecarga progresiva estable en torso y pierna.'
+    },
+    {
+        name: 'Avanzado',
+        short: 'AVANZADO',
+        level: 'NIVEL IV',
+        color: '#F59E0B',
+        textColor: '#000000',
+        bonus: '+200 🪙',
+        caption: 'Pecho y Tríceps en Élite · Hombros y Cuádriceps en Avanzado.'
+    },
+    {
+        name: 'Élite',
+        short: 'ÉLITE',
+        level: 'NIVEL V',
+        color: '#EF4444',
+        textColor: '#FFFFFF',
+        bonus: '+250 🪙',
+        caption: 'Físico completo en rango Élite · Máxima simetría y fuerza.'
+    }
+];
+
+// Distribución realista de rangos por músculo para cada nivel global (0..4)
+const MUSCLE_PROFILES_BY_RANK = [
+    { pecho: 0, espalda: 0, hombros: 0, biceps: 0, triceps: 0, abdomen: 0, cuadriceps: 0, isquios: 0, gluteos: 0, gemelos: 0 },
+    { pecho: 1, espalda: 1, hombros: 1, biceps: 1, triceps: 1, abdomen: 1, cuadriceps: 1, isquios: 0, gluteos: 1, gemelos: 0 },
+    { pecho: 2, espalda: 2, hombros: 2, biceps: 2, triceps: 2, abdomen: 1, cuadriceps: 2, isquios: 1, gluteos: 2, gemelos: 1 },
+    { pecho: 4, espalda: 2, hombros: 3, biceps: 2, triceps: 4, abdomen: 1, cuadriceps: 3, isquios: 2, gluteos: 3, gemelos: 1 },
+    { pecho: 4, espalda: 4, hombros: 4, biceps: 4, triceps: 4, abdomen: 4, cuadriceps: 4, isquios: 4, gluteos: 4, gemelos: 4 }
+];
+
+const MUSCLE_METADATA = {
+    pecho: { label: 'Pecho (Pectoral)', pr: 'Press Banca 120 kg', targetSets: 80 },
+    espalda: { label: 'Espalda y Dorsales', pr: 'Dominadas Lastradas +35 kg', targetSets: 75 },
+    hombros: { label: 'Hombros (Deltoides)', pr: 'Press Militar 78 kg', targetSets: 65 },
+    biceps: { label: 'Bíceps Braquial', pr: 'Curl Barra Z 52 kg', targetSets: 50 },
+    triceps: { label: 'Tríceps Braquial', pr: 'Fondos Lastrados +45 kg', targetSets: 55 },
+    abdomen: { label: 'Core y Abdomen', pr: 'Rueda Abdominal 20 reps', targetSets: 45 },
+    cuadriceps: { label: 'Cuádriceps', pr: 'Sentadilla Libre 165 kg', targetSets: 80 },
+    isquios: { label: 'Isquiotibiales', pr: 'Peso Muerto Rumano 150 kg', targetSets: 60 },
+    gluteos: { label: 'Glúteos', pr: 'Hip Thrust 190 kg', targetSets: 60 },
+    gemelos: { label: 'Gemelos (Gastrocnemio)', pr: 'Elevación Talones 110 kg', targetSets: 45 }
+};
+
+let currentGlobalRankIdx = 3;
+let selectedMuscleKey = 'pecho';
+
+function setAnatomyRank(rankIdx) {
+    currentGlobalRankIdx = rankIdx;
+    const rankObj = FITPRO_RANKS[rankIdx];
+    const profile = MUSCLE_PROFILES_BY_RANK[rankIdx];
+
+    // Actualizar botones de rango en la sección principal
+    document.querySelectorAll('.anatomy-rank-btn').forEach(btn => {
+        const idx = parseInt(btn.dataset.rankIdx, 10);
+        if (idx === rankIdx) {
+            btn.style.backgroundColor = rankObj.color;
+            btn.style.color = rankObj.textColor;
+        } else {
+            btn.style.backgroundColor = 'transparent';
+            btn.style.color = '#9CA3AF';
+        }
+    });
+
+    // Actualizar botones de rango dentro del teléfono
+    document.querySelectorAll('.phone-rank-dot').forEach((dot, idx) => {
+        dot.classList.toggle('ring-2', idx === rankIdx);
+        dot.classList.toggle('ring-white', idx === rankIdx);
+    });
+
+    // Actualizar textos y aura del mapa anatómico
+    const aura = document.getElementById('anatomy-aura-glow');
+    const statusDot = document.getElementById('anatomy-status-dot');
+    const globalLabel = document.getElementById('anatomy-global-rank-label');
+    if (aura) aura.style.backgroundColor = rankObj.color;
+    if (statusDot) statusDot.style.backgroundColor = rankObj.color;
+    if (globalLabel) globalLabel.textContent = `RANGO GLOBAL: ${rankObj.short} · ${rankObj.level}`;
+
+    const phonePill = document.getElementById('phone-rank-pill');
+    const phoneCaption = document.getElementById('phone-anatomy-caption');
+    if (phonePill) {
+        phonePill.textContent = rankObj.short;
+        phonePill.style.backgroundColor = rankObj.color;
+        phonePill.style.color = rankObj.textColor;
+    }
+    if (phoneCaption) {
+        phoneCaption.textContent = rankObj.caption;
+    }
+
+    // Colorear cada músculo tanto en el SVG grande (frontal/posterior) como en el mini-SVG del teléfono
+    document.querySelectorAll('.muscle-region, .phone-muscle-part').forEach(pathEl => {
+        const mKey = pathEl.dataset.muscle;
+        const mRankIdx = profile[mKey] !== undefined ? profile[mKey] : rankIdx;
+        const mRankColor = FITPRO_RANKS[mRankIdx].color;
+        pathEl.setAttribute('fill', mRankColor);
+    });
+
+    selectMuscleDetail(selectedMuscleKey);
+}
+
+function selectMuscleDetail(muscleKey) {
+    selectedMuscleKey = muscleKey;
+    const meta = MUSCLE_METADATA[muscleKey] || MUSCLE_METADATA.pecho;
+    const profile = MUSCLE_PROFILES_BY_RANK[currentGlobalRankIdx];
+    const mRankIdx = profile[muscleKey] !== undefined ? profile[muscleKey] : currentGlobalRankIdx;
+    const mRank = FITPRO_RANKS[mRankIdx];
+
+    // Resaltar músculo seleccionado en SVG
+    document.querySelectorAll('.muscle-region').forEach(el => {
+        el.classList.toggle('is-selected', el.dataset.muscle === muscleKey);
+    });
+
+    // Resaltar chip selector
+    document.querySelectorAll('.m-chip').forEach(btn => {
+        const active = btn.dataset.mbtn === muscleKey;
+        btn.className = active
+            ? 'm-chip px-3 py-2 rounded-xl bg-oled border border-white text-xs font-bold text-white transition-all'
+            : 'm-chip px-3 py-2 rounded-xl bg-oled border border-borderSubtle text-xs font-semibold text-mutedGray hover:text-white transition-all';
+    });
+
+    // Calcular series simuladas acordes al rango
+    const ratioByLevel = [0.22, 0.45, 0.68, 0.86, 1.0];
+    const currentSets = Math.round(meta.targetSets * ratioByLevel[mRankIdx]);
+    const pct = Math.min(100, Math.round((currentSets / meta.targetSets) * 100));
+
+    document.getElementById('muscle-detail-name').textContent = meta.label;
+    const badge = document.getElementById('muscle-detail-badge');
+    badge.textContent = `${mRank.short} · ${mRank.level}`;
+    badge.style.backgroundColor = mRank.color;
+    badge.style.color = mRank.textColor;
+
+    document.getElementById('muscle-detail-sets').textContent = `${currentSets} / ${meta.targetSets} series`;
+    const bar = document.getElementById('muscle-detail-bar');
+    bar.style.width = `${pct}%`;
+    bar.style.backgroundColor = mRank.color;
+
+    document.getElementById('muscle-detail-pr').textContent = `PR Principal: ${meta.pr}`;
+    document.getElementById('muscle-detail-bonus').textContent = mRank.bonus;
+}
+
+// =====================================================================
+// 13. MOTOR DE ANIMACIONES ESTILO SYMMETRY (SCROLL, 3D TILT, SPOTLIGHT)
+// =====================================================================
+function initSymmetryAnimations() {
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+
+                const counter = entry.target.querySelector('.count-up');
+                if (counter && !counter.dataset.counted) {
+                    counter.dataset.counted = 'true';
+                    animateCounter(counter, parseInt(counter.dataset.target || '348', 10));
+                }
+                revealObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal-up').forEach(el => revealObserver.observe(el));
+
+    document.querySelectorAll('.spotlight-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            card.style.setProperty('--mouse-x', `${x}px`);
+            card.style.setProperty('--mouse-y', `${y}px`);
+
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            const rotateX = ((y - centerY) / centerY) * -2.5;
+            const rotateY = ((x - centerX) / centerX) * 2.5;
+            card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-2px)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+            card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+        });
+    });
+
+    const phoneWrapper = document.getElementById('hero-phone-wrapper');
+    if (phoneWrapper) {
+        phoneWrapper.addEventListener('mousemove', (e) => {
+            const rect = phoneWrapper.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            const y = (e.clientY - rect.top) / rect.height - 0.5;
+            phoneWrapper.style.transform = `perspective(1100px) rotateY(${(x * 8).toFixed(2)}deg) rotateX(${(-y * 8).toFixed(2)}deg)`;
+        });
+
+        phoneWrapper.addEventListener('mouseleave', () => {
+            phoneWrapper.style.transform = 'perspective(1100px) rotateY(0deg) rotateX(0deg)';
+        });
+    }
+
+    const progressBar = document.getElementById('scroll-progress');
+    window.addEventListener('scroll', () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+        if (progressBar) progressBar.style.width = `${pct}%`;
+    }, { passive: true });
+}
+
+function animateCounter(el, target) {
+    const duration = 1200;
+    const startTime = performance.now();
+    const startVal = Math.max(0, target - 65);
+
+    function step(now) {
+        const progress = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(startVal + (target - startVal) * eased);
+        if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+}
+
+// Inicializar calculadora, mapa anatómico, lista de espera y animaciones
 recalculate1RM();
+setAnatomyRank(3);
 initWaitlistState();
+initSymmetryAnimations();
