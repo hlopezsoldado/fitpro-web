@@ -3,407 +3,1008 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FITPRO — Rendimiento Deportivo Nativo en Android</title>
+    <title>FITPRO · Disciplina real. Cero relleno. | App Android de Fuerza</title>
     <link rel="icon" type="image/jpeg" href="normal.jpg" />
-    <meta name="description" content="Entrenamiento de fuerza sin distracciones. Superseries, temporizador con alerta real, widgets Glance, nutrición y rangos musculares en estética OLED." />
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        oled: '#000000',
+                        carbon: '#111114',
+                        carbonLight: '#18181D',
+                        borderSubtle: '#272730',
+                        mutedGray: '#9CA3AF'
+                    }
+                }
+            }
+        }
+    </script>
     <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="bg-black text-white antialiased selection:bg-white selection:text-black">
+<body class="bg-oled text-white font-sans antialiased selection:bg-white selection:text-black">
 
-<!-- NAVBAR -->
-<header class="sticky top-0 z-40 border-b border-zinc-900 bg-black/85 backdrop-blur-xl">
-    <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
-        <a href="#" class="flex items-center gap-2.5">
-            <img src="normal.jpg" alt="FITPRO Logo" class="h-9 w-9 rounded-xl border border-zinc-800 object-cover" />
-            <span class="text-lg font-black tracking-tight">FITPRO</span>
-            <span class="rounded-md border border-zinc-800 bg-zinc-950 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400">Android</span>
-        </a>
-
-        <nav class="hidden items-center gap-7 text-sm font-medium text-zinc-400 md:flex">
-            <a href="#funciones" class="transition hover:text-white">Funciones</a>
-            <a href="#calculadora" class="transition hover:text-white">Calculadora 1RM</a>
-            <a href="#planes" class="transition hover:text-white">FITPRO+</a>
-            <a href="#lista-espera" class="transition hover:text-white">Google Play</a>
-        </nav>
-
-        <div class="flex items-center gap-3">
-            <button onclick="openModal('modal-apk')" class="accent-bg rounded-xl px-4 py-2 text-xs font-extrabold text-black transition hover:opacity-90">
-                Descargar App
-            </button>
-        </div>
-    </div>
-</header>
-
-<!-- HERO + TELÉFONO INTERACTIVO -->
-<section class="relative overflow-hidden border-b border-zinc-900 py-16 md:py-24">
-    <div class="accent-glow pointer-events-none absolute -top-32 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full opacity-20 blur-3xl"></div>
-
-    <div class="mx-auto grid max-w-6xl items-center gap-12 px-5 lg:grid-cols-12">
-        <!-- Columna Izquierda -->
-        <div class="lg:col-span-7">
-            <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-950 px-3.5 py-1.5 text-xs font-semibold text-zinc-300">
-                <span class="accent-bg h-2 w-2 rounded-full"></span>
-                100% Nativo · Jetpack Compose + Room + Glance
-            </div>
-
-            <h1 class="text-4xl font-black leading-[1.08] tracking-tight sm:text-6xl">
-                Entrena con precisión.<br />
-                <span class="accent-text transition-colors">Sin ruido ni relleno.</span>
-            </h1>
-
-            <p class="mt-5 max-w-xl text-base leading-relaxed text-zinc-400 sm:text-lg">
-                Diseñada en negro OLED puro para ahorrar batería en el gimnasio. Registra superseries, controla descansos con alerta real, consulta tu calendario en widgets y sube de rango muscular con esfuerzo real.
-            </p>
-
-            <!-- Selector de Tema OLED en vivo -->
-            <div class="mt-7 rounded-2xl border border-zinc-900 bg-zinc-950/90 p-4 sm:max-w-md">
-                <div class="mb-2.5 flex items-center justify-between">
-                    <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Prueba los temas de la tienda</span>
-                    <span id="theme-label" class="accent-text text-xs font-bold">Blanco Puro</span>
+    <!-- ===================================================================== -->
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR + SELECTOR DE TEMAS EN VIVO              -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-50 bg-oled/85 backdrop-blur-xl border-b border-borderSubtle">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Logo FITPRO -->
+            <a href="#" class="flex items-center gap-2.5 group shrink-0">
+                <img src="normal.jpg" alt="FITPRO Logo" class="w-9 h-9 rounded-xl object-cover border border-borderSubtle transition-transform group-hover:scale-105" />
+                <div class="flex flex-col">
+                    <span class="font-display font-bold text-lg tracking-tight leading-none">FITPRO</span>
+                    <span class="text-[10px] uppercase tracking-widest text-mutedGray font-semibold">Android Native</span>
                 </div>
-                <div class="flex items-center gap-3">
-                    <button onclick="setAccentTheme('#FFFFFF', 'Blanco Puro', this)" class="theme-dot active h-7 w-7 rounded-full border-2 border-white bg-white" title="Blanco Puro"></button>
-                    <button onclick="setAccentTheme('#22C55E', 'Verde Esmeralda', this)" class="theme-dot h-7 w-7 rounded-full border-2 border-transparent bg-[#22C55E]" title="Verde Esmeralda"></button>
-                    <button onclick="setAccentTheme('#38BDF8', 'Cian Eléctrico', this)" class="theme-dot h-7 w-7 rounded-full border-2 border-transparent bg-[#38BDF8]" title="Cian Eléctrico"></button>
-                    <button onclick="setAccentTheme('#FACC15', 'Oro Solar', this)" class="theme-dot h-7 w-7 rounded-full border-2 border-transparent bg-[#FACC15]" title="Oro Solar"></button>
-                    <button onclick="setAccentTheme('#F43F5E', 'Carmesí', this)" class="theme-dot h-7 w-7 rounded-full border-2 border-transparent bg-[#F43F5E]" title="Carmesí"></button>
-                </div>
-            </div>
+            </a>
 
-            <div class="mt-8 flex flex-wrap items-center gap-4">
-                <a href="#lista-espera" class="accent-bg rounded-xl px-6 py-3.5 text-sm font-extrabold text-black transition hover:opacity-90">
-                    Unirse a la beta en Google Play
-                </a>
-                <button onclick="openModal('modal-apk')" class="rounded-xl border border-zinc-800 bg-zinc-950 px-6 py-3.5 text-sm font-bold text-white transition hover:border-zinc-700">
-                    Ver especificaciones APK
+            <!-- Enlaces de navegación (Desktop) -->
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-mutedGray">
+                <a href="#demo" class="hover:text-white transition-colors">App Interactiva</a>
+                <a href="#caracteristicas" class="hover:text-white transition-colors">Funciones</a>
+                <a href="#calculadora" class="hover:text-white transition-colors">Calculadora 1RM</a>
+                <a href="#planes" class="hover:text-white transition-colors">Planes</a>
+                <a href="#waitlist" class="hover:text-white transition-colors accent-text font-semibold">Lista VIP</a>
+            </nav>
+
+            <!-- Selector de Tema Acento en Vivo + CTA -->
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-1.5 bg-carbon border border-borderSubtle px-2.5 py-1.5 rounded-full" title="Cambia el tema acento de la interfaz como en la app FITPRO">
+                    <span class="hidden sm:inline text-[11px] font-semibold text-mutedGray mr-1">Tema:</span>
+                    <button onclick="setAccentTheme('#FFFFFF', '#000000', 'rgba(255,255,255,0.20)', this)" aria-label="Blanco Puro" class="theme-dot w-4 h-4 rounded-full bg-[#FFFFFF] ring-offset-2 ring-offset-carbon transition-transform hover:scale-110"></button>
+                    <button onclick="setAccentTheme('#22C55E', '#000000', 'rgba(34,197,94,0.24)', this)" aria-label="Verde Esmeralda" class="theme-dot w-4 h-4 rounded-full bg-[#22C55E] ring-2 ring-white ring-offset-2 ring-offset-carbon transition-transform hover:scale-110"></button>
+                    <button onclick="setAccentTheme('#06B6D4', '#000000', 'rgba(6,182,212,0.24)', this)" aria-label="Cian Eléctrico" class="theme-dot w-4 h-4 rounded-full bg-[#06B6D4] ring-offset-2 ring-offset-carbon transition-transform hover:scale-110"></button>
+                    <button onclick="setAccentTheme('#F59E0B', '#000000', 'rgba(245,158,11,0.24)', this)" aria-label="Oro Solar" class="theme-dot w-4 h-4 rounded-full bg-[#F59E0B] ring-offset-2 ring-offset-carbon transition-transform hover:scale-110"></button>
+                    <button onclick="setAccentTheme('#EF4444', '#FFFFFF', 'rgba(239,68,68,0.26)', this)" aria-label="Carmesí" class="theme-dot w-4 h-4 rounded-full bg-[#EF4444] ring-offset-2 ring-offset-carbon transition-transform hover:scale-110"></button>
+                </div>
+
+                <button onclick="openDownloadModal()" class="accent-bg font-bold text-xs sm:text-sm px-4 py-2 rounded-xl hover:opacity-90 transition-all active:scale-95 shrink-0">
+                    Descargar APK
                 </button>
             </div>
         </div>
+    </header>
 
-        <!-- Columna Derecha: Mockup Android Interactivo -->
-        <div class="flex justify-center lg:col-span-5">
-            <div class="phone-frame w-full max-w-[340px] rounded-[2.6rem] border-[6px] border-zinc-800 bg-black p-3.5 shadow-2xl">
-                <!-- Barra superior móvil -->
-                <div class="mb-3 flex items-center justify-between px-2 pt-1 text-[11px] font-semibold text-zinc-400">
-                    <span>09:41</span>
-                    <div class="h-4 w-20 rounded-full bg-zinc-900"></div>
-                    <span>5G · 100%</span>
-                </div>
+    <!-- ===================================================================== -->
+    <!-- HERO SECTION + MOCKUP INTERACTIVO DE TELÉFONO ANDROID                 -->
+    <!-- ===================================================================== -->
+    <section id="demo" class="relative pt-10 pb-20 lg:pt-16 lg:pb-28 overflow-hidden">
+        <!-- Halo OLED sutil -->
+        <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[540px] h-[340px] rounded-full blur-[130px] opacity-25" style="background-color: var(--accent);"></div>
 
-                <!-- Cabecera App -->
-                <div class="mb-3 flex items-center justify-between rounded-2xl border border-zinc-900 bg-zinc-950 px-3.5 py-2.5">
-                    <div class="flex items-center gap-2">
-                        <img src="normal.jpg" alt="FITPRO" class="h-6 w-6 rounded-md object-cover" />
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+
+                <!-- Columna Izquierda: Copy & CTAs -->
+                <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-carbon border border-borderSubtle text-xs font-semibold">
+                        <span class="w-2 h-2 rounded-full accent-bg animate-ping"></span>
+                        <span class="accent-text font-bold">v2.4 DISPONIBLE</span>
+                        <span class="text-mutedGray">· 100% Nativo en Jetpack Compose</span>
+                    </div>
+
+                    <h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.08]">
+                        Disciplina real.<br />
+                        <span class="accent-text">Cero relleno.</span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-mutedGray max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                        La aplicación definitiva de fuerza, hipertrofia y rendimiento para Android. Pantalla OLED negro puro para ahorrar batería en el gimnasio, superseries, widgets nativos Glance, descanso con notificación en vivo y comunidad real sin bots.
+                    </p>
+
+                    <!-- Botones CTA principales -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
+                        <a href="#waitlist" class="w-full sm:w-auto accent-bg font-bold text-sm sm:text-base px-6 py-3.5 rounded-2xl flex items-center justify-center gap-2.5 hover:opacity-95 transition-all active:scale-95 accent-glow-box">
+                            <span>⚡</span>
+                            Unirse al Acceso Anticipado
+                        </a>
+
+                        <button onclick="openDownloadModal()" class="w-full sm:w-auto bg-carbon hover:bg-carbonLight border border-borderSubtle text-white font-semibold text-sm sm:text-base px-6 py-3.5 rounded-2xl flex items-center justify-center gap-2 transition-all">
+                            Descargar APK v2.4
+                        </button>
+                    </div>
+
+                    <!-- Métricas rápidas de confianza -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t border-borderSubtle/80 max-w-lg mx-auto lg:mx-0">
                         <div>
-                            <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-500">FITPRO · HOY</p>
-                            <p class="text-sm font-extrabold">Empuje & Pecho</p>
+                            <div class="font-display font-bold text-xl sm:text-2xl text-white">0 €</div>
+                            <div class="text-xs text-mutedGray">Sin suscripciones ocultas</div>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-xl sm:text-2xl accent-text">OLED 0%</div>
+                            <div class="text-xs text-mutedGray">Píxeles apagados reales</div>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-xl sm:text-2xl text-white">Local-First</div>
+                            <div class="text-xs text-mutedGray">Room DB ultrarrápida</div>
                         </div>
                     </div>
-                    <button id="phone-timer-btn" onclick="togglePhoneTimer()" class="accent-bg rounded-lg px-2.5 py-1.5 font-mono text-xs font-bold text-black">
-                        ⏱️ 01:30
-                    </button>
                 </div>
 
-                <!-- Pantallas del Teléfono -->
-                <div id="phone-screen" class="min-h-[340px] space-y-2.5">
-                    <!-- Se rellena dinámicamente desde script.js -->
-                </div>
+                <!-- Columna Derecha: Teléfono Android Interactivo -->
+                <div class="lg:col-span-6 flex flex-col items-center">
+                    <div class="text-xs text-mutedGray mb-3 flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-md bg-carbon border border-borderSubtle text-[11px] font-semibold accent-text">INTERACTIVO</span>
+                        <span>Toca las pestañas, inicia el descanso o cambia el widget</span>
+                    </div>
 
-                <!-- Barra de navegación inferior del móvil -->
-                <div class="mt-4 grid grid-cols-4 gap-1 rounded-2xl border border-zinc-900 bg-zinc-950 p-1.5 text-center text-[10px] font-bold">
-                    <button onclick="switchPhoneTab('train', this)" class="phone-nav active accent-text rounded-xl bg-zinc-900 py-2">Entrenar</button>
-                    <button onclick="switchPhoneTab('calendar', this)" class="phone-nav rounded-xl py-2 text-zinc-500">Calendario</button>
-                    <button onclick="switchPhoneTab('nutrition', this)" class="phone-nav rounded-xl py-2 text-zinc-500">Macros</button>
-                    <button onclick="switchPhoneTab('ranks', this)" class="phone-nav rounded-xl py-2 text-zinc-500">Rangos</button>
+                    <!-- Marco del Dispositivo Android -->
+                    <div class="w-full max-w-[390px] bg-[#09090B] rounded-[42px] p-3 border-[3px] border-[#272730] phone-shadow relative">
+                        <!-- Cámara Punch-Hole Android -->
+                        <div class="w-24 h-5 bg-black rounded-full mx-auto mb-2 flex items-center justify-center border border-[#1E1E24]">
+                            <div class="w-2.5 h-2.5 rounded-full bg-[#18181F] border border-[#2F2F3A]"></div>
+                        </div>
+
+                        <!-- Pantalla Interna OLED (#000000) -->
+                        <div class="bg-oled rounded-[30px] overflow-hidden border border-borderSubtle flex flex-col h-[610px]">
+
+                            <!-- Barra de estado Android + Notificación Persistente en vivo -->
+                            <div class="px-4 pt-2.5 pb-2 bg-oled border-b border-borderSubtle/70">
+                                <div class="flex items-center justify-between text-[11px] text-mutedGray font-medium">
+                                    <span>09:57</span>
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-1.5 py-0.5 rounded bg-carbon text-[10px] font-bold text-white">🔥 14d</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-carbon text-[10px] font-bold accent-text" id="phone-coins-badge">🪙 420</span>
+                                    </div>
+                                </div>
+
+                                <!-- Banner de Notificación Persistente del Temporizador (se muestra cuando corre) -->
+                                <div id="android-live-notif" class="mt-2 bg-carbon border accent-border rounded-xl px-3 py-2 flex items-center justify-between transition-all">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-sm">⏱️</span>
+                                        <div>
+                                            <div class="text-[11px] font-bold text-white leading-tight" id="notif-title">Descanso en curso: 01:30</div>
+                                            <div class="text-[10px] text-mutedGray leading-tight" id="notif-subtitle">Notificación persistente Android activa</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-[10px] font-bold accent-text uppercase">En vivo</span>
+                                </div>
+                            </div>
+
+                            <!-- Contenido Dinámico de la App según pestaña activa -->
+                            <div class="flex-1 overflow-y-auto no-scrollbar p-3.5 space-y-3" id="phone-screen-body">
+
+                                <!-- VISTA 1: ENTRENAR (Superseries, Notas fijas, KG/LB y Temporizador editable) -->
+                                <div id="tab-view-train" class="space-y-3">
+                                    <!-- Cabecera de rutina + Toggle KG/LB -->
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <span class="text-[10px] font-bold uppercase tracking-wider accent-text">PUSH · HIPERTROFIA</span>
+                                            <h3 class="font-display font-bold text-base text-white">Pecho y Hombro Pesado</h3>
+                                        </div>
+                                        <button onclick="togglePhoneUnit()" id="phone-unit-btn" class="px-2.5 py-1 rounded-lg bg-carbon border border-borderSubtle text-xs font-bold text-white hover:border-white transition-colors">
+                                            Unidad: KG
+                                        </button>
+                                    </div>
+
+                                    <!-- Panel Temporizador de Descanso Editable -->
+                                    <div class="bg-carbon border border-borderSubtle rounded-2xl p-3">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="text-[11px] font-semibold text-mutedGray">Descanso configurado</span>
+                                            <div class="flex items-center gap-1">
+                                                <button onclick="setPhoneRestPreset(60)" class="rest-preset-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-oled border border-borderSubtle text-mutedGray hover:text-white">60s</button>
+                                                <button onclick="setPhoneRestPreset(90)" class="rest-preset-btn px-2 py-0.5 rounded-md text-[10px] font-bold accent-bg">90s</button>
+                                                <button onclick="setPhoneRestPreset(120)" class="rest-preset-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-oled border border-borderSubtle text-mutedGray hover:text-white">120s</button>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2">
+                                            <div class="font-display font-bold text-2xl tracking-tight text-white" id="phone-timer-display">01:30</div>
+                                            <div class="flex items-center gap-1.5">
+                                                <button onclick="togglePhoneTimer()" id="phone-timer-toggle" class="accent-bg font-bold text-xs px-3 py-1.5 rounded-xl transition-transform active:scale-95">
+                                                    ▶ Iniciar
+                                                </button>
+                                                <button onclick="resetPhoneTimer()" class="bg-oled border border-borderSubtle text-mutedGray hover:text-white font-bold text-xs px-2.5 py-1.5 rounded-xl">
+                                                    ↺
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Bloque Superserie -->
+                                    <div class="bg-carbon border-l-4 accent-border border border-borderSubtle rounded-2xl p-3 space-y-2.5">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-[10px] font-extrabold uppercase tracking-wider accent-text bg-oled px-2 py-0.5 rounded-md border border-borderSubtle">🔗 SUPERSERIE A1 + A2</span>
+                                            <span class="text-[10px] text-mutedGray">4 series</span>
+                                        </div>
+
+                                        <!-- Ejercicio A1 con nota fija -->
+                                        <div class="bg-oled/90 border border-borderSubtle rounded-xl p-2.5">
+                                            <div class="flex items-center justify-between">
+                                                <span class="font-bold text-xs text-white">A1. Press Inclinado Mancuernas</span>
+                                                <span class="text-xs font-bold accent-text" data-kg="36">36 kg × 8</span>
+                                            </div>
+                                            <div class="mt-1.5 flex items-center gap-1.5 text-[11px] accent-text bg-carbon/90 px-2 py-1 rounded-lg">
+                                                <span>📌</span>
+                                                <span class="font-medium">Nota fija: Banco a 30°, pausa 1s abajo</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Ejercicio A2 con nota fija -->
+                                        <div class="bg-oled/90 border border-borderSubtle rounded-xl p-2.5">
+                                            <div class="flex items-center justify-between">
+                                                <span class="font-bold text-xs text-white">A2. Elevaciones Laterales Polea</span>
+                                                <span class="text-xs font-bold accent-text" data-kg="12.5">12.5 kg × 14</span>
+                                            </div>
+                                            <div class="mt-1.5 flex items-center gap-1.5 text-[11px] accent-text bg-carbon/90 px-2 py-1 rounded-lg">
+                                                <span>📌</span>
+                                                <span class="font-medium">Nota fija: Polea a altura de muñeca</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Ejercicio Individual -->
+                                    <div class="bg-carbon border border-borderSubtle rounded-2xl p-3">
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <div class="font-bold text-xs text-white">Press Banca Barra Olímpica</div>
+                                                <div class="text-[11px] text-mutedGray">Pecho · 1RM est: <span class="text-white font-semibold" data-kg="118">118 kg</span></div>
+                                            </div>
+                                            <button onclick="completeSetDemo()" class="bg-oled hover:border-white border border-borderSubtle text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition-colors">
+                                                ✓ Serie
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- VISTA 2: CALENDARIO & WIDGET GLANCE (1D / 1S / 1M) -->
+                                <div id="tab-view-calendar" class="hidden space-y-3">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <span class="text-[10px] font-bold uppercase tracking-wider accent-text">CONSTANCIA</span>
+                                            <h3 class="font-display font-bold text-base text-white">Calendario L–D</h3>
+                                        </div>
+                                        <span class="px-2.5 py-1 rounded-xl bg-carbon border border-borderSubtle text-xs font-bold text-white">🔥 14 días</span>
+                                    </div>
+
+                                    <!-- Semana Lunes a Domingo -->
+                                    <div class="bg-carbon border border-borderSubtle rounded-2xl p-3">
+                                        <div class="text-[11px] text-mutedGray mb-2 font-medium">Esta semana (5/7 completados)</div>
+                                        <div class="grid grid-cols-7 gap-1.5 text-center">
+                                            <div class="p-1.5 rounded-xl accent-bg font-bold text-[11px]">L<br/>✓</div>
+                                            <div class="p-1.5 rounded-xl accent-bg font-bold text-[11px]">M<br/>✓</div>
+                                            <div class="p-1.5 rounded-xl bg-oled border border-borderSubtle text-mutedGray text-[11px]">X<br/>—</div>
+                                            <div class="p-1.5 rounded-xl accent-bg font-bold text-[11px]">J<br/>✓</div>
+                                            <div class="p-1.5 rounded-xl accent-bg font-bold text-[11px]">V<br/>✓</div>
+                                            <div class="p-1.5 rounded-xl accent-bg font-bold text-[11px]">S<br/>✓</div>
+                                            <div class="p-1.5 rounded-xl bg-oled border border-borderSubtle text-mutedGray text-[11px]">D<br/>·</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Simulador Widget Android Glance Interactivo -->
+                                    <div class="bg-carbon border border-borderSubtle rounded-2xl p-3 space-y-2.5">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-[10px] font-bold uppercase tracking-wider accent-text">WIDGET ANDROID GLANCE</span>
+                                            <div class="flex items-center gap-1 bg-oled p-0.5 rounded-lg border border-borderSubtle">
+                                                <button onclick="setGlanceMode('1D')" id="glance-btn-1D" class="px-2 py-0.5 rounded-md text-[10px] font-bold text-mutedGray">1D</button>
+                                                <button onclick="setGlanceMode('1S')" id="glance-btn-1S" class="px-2 py-0.5 rounded-md text-[10px] font-bold accent-bg">1S</button>
+                                                <button onclick="setGlanceMode('1M')" id="glance-btn-1M" class="px-2 py-0.5 rounded-md text-[10px] font-bold text-mutedGray">1M</button>
+                                            </div>
+                                        </div>
+                                        <div id="glance-widget-preview" class="bg-oled border border-borderSubtle rounded-xl p-3 text-xs text-white font-semibold">
+                                            🟢 L · 🟢 M · ⚫ X · 🟢 J · 🟢 V · 🟢 S · ⚫ D
+                                        </div>
+                                        <p class="text-[10px] text-mutedGray">Cambia entre vista de 1 día, 1 semana o 1 mes directamente desde el escritorio de tu Android.</p>
+                                    </div>
+                                </div>
+
+                                <!-- VISTA 3: NUTRICIÓN Y MACROS -->
+                                <div id="tab-view-nutrition" class="hidden space-y-3">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <span class="text-[10px] font-bold uppercase tracking-wider accent-text">COMBUSTIBLE DIARIO</span>
+                                            <h3 class="font-display font-bold text-base text-white">Macros & Calorías</h3>
+                                        </div>
+                                        <span class="text-xs font-bold text-white">2.480 / 2.850 kcal</span>
+                                    </div>
+
+                                    <div class="bg-carbon border border-borderSubtle rounded-2xl p-3 space-y-3">
+                                        <!-- Proteína -->
+                                        <div>
+                                            <div class="flex justify-between text-xs mb-1">
+                                                <span class="font-semibold text-white">Proteína (2.0g/kg)</span>
+                                                <span class="accent-text font-bold">162g / 170g</span>
+                                            </div>
+                                            <div class="w-full h-2 bg-oled rounded-full overflow-hidden">
+                                                <div class="h-full accent-bg rounded-full" style="width: 95%"></div>
+                                            </div>
+                                        </div>
+                                        <!-- Carbohidratos -->
+                                        <div>
+                                            <div class="flex justify-between text-xs mb-1">
+                                                <span class="font-semibold text-white">Carbohidratos</span>
+                                                <span class="text-white font-bold">295g / 350g</span>
+                                            </div>
+                                            <div class="w-full h-2 bg-oled rounded-full overflow-hidden">
+                                                <div class="h-full bg-white/80 rounded-full" style="width: 84%"></div>
+                                            </div>
+                                        </div>
+                                        <!-- Grasas -->
+                                        <div>
+                                            <div class="flex justify-between text-xs mb-1">
+                                                <span class="font-semibold text-white">Grasas Saludables</span>
+                                                <span class="text-mutedGray font-bold">68g / 75g</span>
+                                            </div>
+                                            <div class="w-full h-2 bg-oled rounded-full overflow-hidden">
+                                                <div class="h-full bg-mutedGray rounded-full" style="width: 90%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="bg-carbon border border-borderSubtle rounded-2xl p-3 space-y-2">
+                                        <div class="text-[11px] font-bold text-mutedGray uppercase">Últimas comidas registradas</div>
+                                        <div class="flex justify-between items-center text-xs bg-oled p-2 rounded-xl border border-borderSubtle">
+                                            <span>🥩 Ternera + Arroz Basmati</span>
+                                            <span class="accent-text font-bold">62g P · 740 kcal</span>
+                                        </div>
+                                        <div class="flex justify-between items-center text-xs bg-oled p-2 rounded-xl border border-borderSubtle">
+                                            <span>🥣 Avena + Whey Isolate</span>
+                                            <span class="accent-text font-bold">44g P · 510 kcal</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- VISTA 4: RANGOS MUSCULARES & GYMCOINS -->
+                                <div id="tab-view-ranks" class="hidden space-y-3">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <span class="text-[10px] font-bold uppercase tracking-wider accent-text">PROGRESIÓN REAL</span>
+                                            <h3 class="font-display font-bold text-base text-white">Rangos & GymCoins</h3>
+                                        </div>
+                                        <span class="px-2.5 py-1 rounded-xl accent-bg text-xs font-extrabold">AVANZADO</span>
+                                    </div>
+
+                                    <!-- Rangos por grupo muscular -->
+                                    <div class="bg-carbon border border-borderSubtle rounded-2xl p-3 space-y-2.5">
+                                        <div>
+                                            <div class="flex justify-between text-xs mb-1">
+                                                <span class="font-bold text-white">Pecho · Rango Élite</span>
+                                                <span class="accent-text font-bold">82 series</span>
+                                            </div>
+                                            <div class="w-full h-1.5 bg-oled rounded-full overflow-hidden">
+                                                <div class="h-full accent-bg" style="width: 100%"></div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="flex justify-between text-xs mb-1">
+                                                <span class="font-bold text-white">Espalda · Rango Avanzado</span>
+                                                <span class="accent-text font-bold">61 / 75 series</span>
+                                            </div>
+                                            <div class="w-full h-1.5 bg-oled rounded-full overflow-hidden">
+                                                <div class="h-full accent-bg" style="width: 81%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Objetivos diarios (Única vía diaria de GymCoins) -->
+                                    <div class="bg-carbon border border-borderSubtle rounded-2xl p-3 space-y-2">
+                                        <div class="text-[11px] font-bold text-white">Objetivos Diarios (Toca para reclamar)</div>
+                                        <button onclick="claimDemoCoin(this, 40)" class="w-full flex items-center justify-between text-xs bg-oled hover:border-white p-2.5 rounded-xl border border-borderSubtle transition-colors">
+                                            <span>🥩 Cumplir objetivo de proteína</span>
+                                            <span class="accent-text font-bold">+40 🪙</span>
+                                        </button>
+                                        <button onclick="claimDemoCoin(this, 50)" class="w-full flex items-center justify-between text-xs bg-oled hover:border-white p-2.5 rounded-xl border border-borderSubtle transition-colors">
+                                            <span>📤 Compartir perfil FITPRO</span>
+                                            <span class="accent-text font-bold">+50 🪙</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Barra de Navegación Inferior Android (4 pestañas) -->
+                            <div class="bg-carbon border-t border-borderSubtle px-2 py-2 grid grid-cols-4 gap-1">
+                                <button onclick="switchPhoneTab('train', this)" class="phone-nav-btn flex flex-col items-center py-1 rounded-xl accent-text font-bold text-[10px]">
+                                    <span class="text-sm mb-0.5">🏋️</span>
+                                    <span>Entrenar</span>
+                                </button>
+                                <button onclick="switchPhoneTab('calendar', this)" class="phone-nav-btn flex flex-col items-center py-1 rounded-xl text-mutedGray font-medium text-[10px]">
+                                    <span class="text-sm mb-0.5">📅</span>
+                                    <span>Calendario</span>
+                                </button>
+                                <button onclick="switchPhoneTab('nutrition', this)" class="phone-nav-btn flex flex-col items-center py-1 rounded-xl text-mutedGray font-medium text-[10px]">
+                                    <span class="text-sm mb-0.5">🥗</span>
+                                    <span>Nutrición</span>
+                                </button>
+                                <button onclick="switchPhoneTab('ranks', this)" class="phone-nav-btn flex flex-col items-center py-1 rounded-xl text-mutedGray font-medium text-[10px]">
+                                    <span class="text-sm mb-0.5">🏆</span>
+                                    <span>Rangos</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Gesture Bar Android -->
+                        <div class="w-28 h-1 bg-[#3F3F46] rounded-full mx-auto mt-2.5"></div>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-</section>
+    </section>
 
-<!-- BENTO GRID DE FUNCIONES -->
-<section id="funciones" class="border-b border-zinc-900 py-20">
-    <div class="mx-auto max-w-6xl px-5">
-        <div class="mb-12 max-w-2xl">
-            <p class="accent-text text-xs font-bold uppercase tracking-widest">Arquitectura FITPRO</p>
-            <h2 class="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Todo lo que necesitas en sala. Nada que te distraiga.</h2>
-        </div>
-
-        <div class="grid gap-4 md:grid-cols-3">
-            <div class="rounded-3xl border border-zinc-900 bg-zinc-950 p-6 md:col-span-2">
-                <span class="text-2xl">🔗</span>
-                <h3 class="mt-3 text-xl font-extrabold">Superseries y Notas Fijas por Ejercicio</h3>
-                <p class="mt-2 text-sm leading-relaxed text-zinc-400">
-                    Agrupa ejercicios en superserie con indicadores visuales claros y guarda notas técnicas permanentes (altura del asiento, agarre o sensaciones) que aparecen cada vez que repites el movimiento.
-                </p>
+    <!-- ===================================================================== -->
+    <!-- BENTO GRID DE CARACTERÍSTICAS REALES                                  -->
+    <!-- ===================================================================== -->
+    <section id="caracteristicas" class="py-20 border-t border-borderSubtle/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-2xl mb-12">
+                <span class="text-xs font-bold uppercase tracking-widest accent-text">DISEÑADA PARA EL HIERRO</span>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl mt-2 tracking-tight">
+                    Cada herramienta que necesitas en sala. Sin distracciones.
+                </h2>
             </div>
 
-            <div class="rounded-3xl border border-zinc-900 bg-zinc-950 p-6">
-                <span class="text-2xl">⏱️</span>
-                <h3 class="mt-3 text-xl font-extrabold">Descanso Configurable</h3>
-                <p class="mt-2 text-sm leading-relaxed text-zinc-400">
-                    Define tu tiempo de descanso preferido, recibe una notificación en vivo con cuenta atrás y un aviso sonoro con vibración al llegar a cero.
-                </p>
-            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
 
-            <div class="rounded-3xl border border-zinc-900 bg-zinc-950 p-6">
-                <span class="text-2xl">📅</span>
-                <h3 class="mt-3 text-xl font-extrabold">Widgets Glance (1D / 1S / 1M)</h3>
-                <p class="mt-2 text-sm leading-relaxed text-zinc-400">
-                    Consulta tu racha, tus GymCoins y tu calendario de adherencia directamente desde la pantalla de inicio de Android en vista diaria, semanal o mensual.
-                </p>
-            </div>
+                <!-- Card 1 -->
+                <div class="bg-carbon border border-borderSubtle hover:border-white/30 rounded-3xl p-6 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-2xl bg-oled border border-borderSubtle flex items-center justify-center text-xl mb-5 accent-text">
+                            🔗
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-2">Creador de Rutinas y Superseries</h3>
+                        <p class="text-sm text-mutedGray leading-relaxed">
+                            Autocompletado inteligente de ejercicios, filtro instantáneo por grupo muscular, agrupación visual en superseries (A1 + A2) y notas técnicas fijas por ejercicio como <em>"Asiento al 4"</em>.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-borderSubtle/70 flex items-center gap-2 text-xs font-semibold accent-text">
+                        <span>✓ Notas persistentes en cada sesión</span>
+                    </div>
+                </div>
 
-            <div class="rounded-3xl border border-zinc-900 bg-zinc-950 p-6">
-                <span class="text-2xl">⚖️</span>
-                <h3 class="mt-3 text-xl font-extrabold">Conversión Estricta KG / LB</h3>
-                <p class="mt-2 text-sm leading-relaxed text-zinc-400">
-                    Cambia entre kilogramos y libras en cualquier momento: todos tus récords, volúmenes y cálculos de 1RM se recalibrarán sin perder precisión.
-                </p>
-            </div>
+                <!-- Card 2 -->
+                <div class="bg-carbon border border-borderSubtle hover:border-white/30 rounded-3xl p-6 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-2xl bg-oled border border-borderSubtle flex items-center justify-center text-xl mb-5 accent-text">
+                            ⏱️
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-2">Descanso Editable & Notificación en Vivo</h3>
+                        <p class="text-sm text-mutedGray leading-relaxed">
+                            Configura y guarda tu tiempo de descanso personalizado. Al iniciar una serie, la cuenta atrás se muestra en una notificación persistente de Android y emite tono + doble vibración al llegar a 00:00.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-borderSubtle/70 flex items-center gap-2 text-xs font-semibold accent-text">
+                        <span>✓ Funciona con la pantalla bloqueada</span>
+                    </div>
+                </div>
 
-            <div class="rounded-3xl border border-zinc-900 bg-zinc-950 p-6">
-                <span class="text-2xl">🏆</span>
-                <h3 class="mt-3 text-xl font-extrabold">GymCoins sin Pay-to-Win</h3>
-                <p class="mt-2 text-sm leading-relaxed text-zinc-400">
-                    Las monedas no se compran: se ganan cumpliendo objetivos diarios, subiendo de rango muscular y compartiendo tu progreso real con amigos.
-                </p>
-            </div>
-        </div>
-    </div>
-</section>
+                <!-- Card 3 -->
+                <div class="bg-carbon border border-borderSubtle hover:border-white/30 rounded-3xl p-6 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-2xl bg-oled border border-borderSubtle flex items-center justify-center text-xl mb-5 accent-text">
+                            📱
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-2">Widgets Nativos Android Glance</h3>
+                        <p class="text-sm text-mutedGray leading-relaxed">
+                            Dos widgets OLED para tu escritorio: uno con tu racha activa y saldo de GymCoins, y otro widget de Calendario interactivo con selector directo de vista <strong>1 día, 1 semana o 1 mes</strong>.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-borderSubtle/70 flex items-center gap-2 text-xs font-semibold accent-text">
+                        <span>✓ Jetpack Glance nativo Android</span>
+                    </div>
+                </div>
 
-<!-- CALCULADORA INTERACTIVA DE 1RM -->
-<section id="calculadora" class="border-b border-zinc-900 py-20">
-    <div class="mx-auto max-w-4xl px-5">
-        <div class="rounded-3xl border border-zinc-800 bg-zinc-950 p-6 sm:p-10">
-            <div class="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <p class="accent-text text-xs font-bold uppercase tracking-widest">Motor matemático FITPRO</p>
-                    <h2 class="mt-1 text-2xl font-black sm:text-3xl">Calculadora de 1RM y Porcentajes</h2>
+                <!-- Card 4 -->
+                <div class="bg-carbon border border-borderSubtle hover:border-white/30 rounded-3xl p-6 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-2xl bg-oled border border-borderSubtle flex items-center justify-center text-xl mb-5 accent-text">
+                            📸
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-2">Tarjetas Resumen Compartibles</h3>
+                        <p class="text-sm text-mutedGray leading-relaxed">
+                            Al terminar tu entrenamiento, genera automáticamente una tarjeta visual OLED en PNG de alta definición con tu volumen total, duración y récords lista para compartir en Instagram Stories o WhatsApp.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-borderSubtle/70 flex items-center gap-2 text-xs font-semibold accent-text">
+                        <span>✓ Exportación directa vía FileProvider</span>
+                    </div>
                 </div>
-                <div class="flex rounded-xl border border-zinc-800 bg-black p-1 text-xs font-bold">
-                    <button id="unit-kg" onclick="setCalcUnit('KG')" class="accent-bg rounded-lg px-3 py-1.5 text-black">KG</button>
-                    <button id="unit-lb" onclick="setCalcUnit('LB')" class="rounded-lg px-3 py-1.5 text-zinc-400">LB</button>
-                </div>
-            </div>
 
-            <div class="mt-6 grid gap-4 sm:grid-cols-2">
-                <div>
-                    <label class="block text-xs font-bold uppercase text-zinc-400">Peso levantado (<span id="calc-unit-label">KG</span>)</label>
-                    <input id="calc-weight" type="number" value="100" min="1" max="600" oninput="calculate1RM()" class="mt-1.5 w-full rounded-xl border border-zinc-800 bg-black px-4 py-3 font-mono text-lg font-bold text-white focus:border-white focus:outline-none" />
+                <!-- Card 5 -->
+                <div class="bg-carbon border border-borderSubtle hover:border-white/30 rounded-3xl p-6 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-2xl bg-oled border border-borderSubtle flex items-center justify-center text-xl mb-5 accent-text">
+                            🤝
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-2">Comunidad Real sin Bots</h3>
+                        <p class="text-sm text-mutedGray leading-relaxed">
+                            Cero perfiles falsos predefinidos. Añade a tus compañeros de entrenamiento mediante su código único (<code class="text-white">FP-XXXX</code>) o <code class="text-white">@usuario</code>, compite en volumen semanal y comparte levantamientos reales.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-borderSubtle/70 flex items-center gap-2 text-xs font-semibold accent-text">
+                        <span>✓ +50 GymCoins por compartir tu perfil</span>
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase text-zinc-400">Repeticiones completadas</label>
-                    <input id="calc-reps" type="number" value="6" min="1" max="30" oninput="calculate1RM()" class="mt-1.5 w-full rounded-xl border border-zinc-800 bg-black px-4 py-3 font-mono text-lg font-bold text-white focus:border-white focus:outline-none" />
-                </div>
-            </div>
 
-            <div class="mt-6 grid gap-3 sm:grid-cols-4">
-                <div class="rounded-2xl border border-zinc-800 bg-black p-4">
-                    <p class="text-xs text-zinc-500">1RM Estimado</p>
-                    <p id="res-1rm" class="accent-text mt-1 font-mono text-2xl font-black">120.0 kg</p>
+                <!-- Card 6 -->
+                <div class="bg-carbon border border-borderSubtle hover:border-white/30 rounded-3xl p-6 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-2xl bg-oled border border-borderSubtle flex items-center justify-center text-xl mb-5 accent-text">
+                            ⚖️
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-2">Conversión Estricta KG / LB y 1RM</h3>
+                        <p class="text-sm text-mutedGray leading-relaxed">
+                            Cálculo automático de tu 1RM estimado en cada serie registrada y conversión matemática exacta entre kilogramos y libras en toda la aplicación sin redondeos que alteren tus marcas.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-borderSubtle/70 flex items-center gap-2 text-xs font-semibold accent-text">
+                        <span>✓ Detección automática de Nuevo PR</span>
+                    </div>
                 </div>
-                <div class="rounded-2xl border border-zinc-900 bg-black p-4">
-                    <p class="text-xs text-zinc-500">Fuerza (90%)</p>
-                    <p id="res-90" class="mt-1 font-mono text-lg font-bold">108.0 kg</p>
-                </div>
-                <div class="rounded-2xl border border-zinc-900 bg-black p-4">
-                    <p class="text-xs text-zinc-500">Hipertrofia (80%)</p>
-                    <p id="res-80" class="mt-1 font-mono text-lg font-bold">96.0 kg</p>
-                </div>
-                <div class="rounded-2xl border border-zinc-900 bg-black p-4">
-                    <p class="text-xs text-zinc-500">Resistencia (70%)</p>
-                    <p id="res-70" class="mt-1 font-mono text-lg font-bold">84.0 kg</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
 
-<!-- PLANES: GRATIS VS FITPRO+ -->
-<section id="planes" class="border-b border-zinc-900 py-20">
-    <div class="mx-auto max-w-5xl px-5">
-        <div class="text-center">
-            <p class="accent-text text-xs font-bold uppercase tracking-widest">Transparencia total</p>
-            <h2 class="mt-2 text-3xl font-black sm:text-4xl">Empieza gratis. Escala con FITPRO+.</h2>
-            <p class="mx-auto mt-3 max-w-xl text-sm text-zinc-400">
-                La experiencia principal de entrenamiento es gratuita y sin anuncios invasivos. FITPRO+ desbloquea sincronización en la nube y analítica avanzada.
-            </p>
-
-            <!-- Switch Mensual / Anual -->
-            <div class="mt-6 inline-flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-950 p-1 text-xs font-bold">
-                <button id="bill-monthly" onclick="setBillingCycle('monthly')" class="rounded-lg px-4 py-2 text-zinc-400">Mensual</button>
-                <button id="bill-yearly" onclick="setBillingCycle('yearly')" class="accent-bg rounded-lg px-4 py-2 text-black">Anual (-40% Fundador)</button>
             </div>
         </div>
+    </section>
 
-        <div class="mt-10 grid gap-6 md:grid-cols-2">
-            <!-- Plan Gratis -->
-            <div class="flex flex-col justify-between rounded-3xl border border-zinc-900 bg-zinc-950 p-8">
-                <div>
-                    <span class="rounded-lg border border-zinc-800 px-3 py-1 text-xs font-bold text-zinc-400">ESENCIAL</span>
-                    <h3 class="mt-4 text-2xl font-black">FITPRO Gratis</h3>
-                    <p class="mt-2 font-mono text-4xl font-black">0 € <span class="font-sans text-sm font-normal text-zinc-500">/ para siempre</span></p>
-                    <ul class="mt-6 space-y-3 text-sm text-zinc-300">
-                        <li>✓ Registro ilimitado de series, pesos y 1RM</li>
-                        <li>✓ Temporizador con notificación y vibración</li>
-                        <li>✓ Widgets OLED de racha y calendario</li>
-                        <li>✓ Registro diario de calorías y macros</li>
-                        <li>✓ Sistema de rangos musculares y GymCoins</li>
-                    </ul>
-                </div>
-                <a href="#lista-espera" class="mt-8 block rounded-xl border border-zinc-800 bg-black py-3.5 text-center text-sm font-bold text-white transition hover:border-zinc-700">
-                    Descargar versión gratuita
-                </a>
+    <!-- ===================================================================== -->
+    <!-- CALCULADORA INTERACTIVA DE 1RM Y CONVERSOR KG / LB                    -->
+    <!-- ===================================================================== -->
+    <section id="calculadora" class="py-20 border-t border-borderSubtle/80 bg-[#050507]">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-xs font-bold uppercase tracking-widest accent-text">MOTOR MATEMÁTICO FITPRO</span>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl mt-2">Calculadora de 1RM y Conversor KG / LB</h2>
+                <p class="text-sm sm:text-base text-mutedGray mt-2">
+                    Comprueba cómo FITPRO estima tu repetición máxima en tiempo real y convierte tus marcas entre kilogramos y libras.
+                </p>
             </div>
 
-            <!-- Plan FITPRO+ -->
-            <div class="accent-border flex flex-col justify-between rounded-3xl border-2 bg-zinc-950 p-8">
-                <div>
+            <div class="bg-carbon border border-borderSubtle rounded-3xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- Controles -->
+                <div class="lg:col-span-6 space-y-5">
                     <div class="flex items-center justify-between">
-                        <span class="accent-bg rounded-lg px-3 py-1 text-xs font-extrabold text-black">RECOMENDADO</span>
-                        <span id="billing-badge" class="text-xs font-bold text-zinc-400">Facturado anualmente</span>
+                        <label class="text-sm font-bold text-white">Unidad de medida</label>
+                        <div class="inline-flex bg-oled p-1 rounded-xl border border-borderSubtle">
+                            <button onclick="setCalcUnit('KG')" id="calc-btn-kg" class="px-4 py-1.5 rounded-lg text-xs font-bold accent-bg transition-all">KG</button>
+                            <button onclick="setCalcUnit('LB')" id="calc-btn-lb" class="px-4 py-1.5 rounded-lg text-xs font-bold text-mutedGray hover:text-white transition-all">LB</button>
+                        </div>
                     </div>
-                    <h3 class="mt-4 text-2xl font-black">FITPRO+</h3>
-                    <p class="mt-2 font-mono text-4xl font-black">
-                        <span id="pro-price">2,91 €</span>
-                        <span class="font-sans text-sm font-normal text-zinc-500">/ mes</span>
-                    </p>
-                    <p id="pro-subtext" class="mt-1 text-xs text-zinc-400">Pago único anual de 34,99 € (ahorras 24,89 €)</p>
-                    <ul class="mt-6 space-y-3 text-sm text-zinc-200">
-                        <li>✓ Todo lo incluido en FITPRO Gratis</li>
-                        <li>✓ Rutinas personalizadas y superseries ilimitadas</li>
-                        <li>✓ Copia de seguridad y sincronización en la nube</li>
-                        <li>✓ Gráficas avanzadas de volumen y fatiga semanal</li>
-                        <li>✓ Exportación completa de historial en CSV y PDF</li>
-                    </ul>
+
+                    <div>
+                        <div class="flex justify-between text-sm mb-2">
+                            <span class="text-mutedGray font-medium">Peso levantado</span>
+                            <span class="font-bold text-white" id="calc-weight-label">100 kg</span>
+                        </div>
+                        <input type="range" id="calc-weight-input" min="20" max="260" step="2.5" value="100" oninput="recalculate1RM()" class="w-full accent-white cursor-pointer" />
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-sm mb-2">
+                            <span class="text-mutedGray font-medium">Repeticiones completadas</span>
+                            <span class="font-bold text-white" id="calc-reps-label">6 reps</span>
+                        </div>
+                        <input type="range" id="calc-reps-input" min="1" max="20" step="1" value="6" oninput="recalculate1RM()" class="w-full accent-white cursor-pointer" />
+                    </div>
                 </div>
-                <a href="#lista-espera" class="accent-bg mt-8 block rounded-xl py-3.5 text-center text-sm font-extrabold text-black transition hover:opacity-90">
-                    Reservar precio Fundador
-                </a>
+
+                <!-- Resultados en vivo -->
+                <div class="lg:col-span-6 bg-oled border border-borderSubtle rounded-2xl p-6 space-y-5">
+                    <div class="flex items-center justify-between border-b border-borderSubtle pb-4">
+                        <div>
+                            <div class="text-xs text-mutedGray uppercase font-semibold">1RM Estimado (Fórmula Epley)</div>
+                            <div class="font-display font-bold text-4xl accent-text mt-1" id="calc-1rm-primary">120.0 kg</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xs text-mutedGray">Equivalencia exacta</div>
+                            <div class="font-display font-bold text-lg text-white mt-1" id="calc-1rm-secondary">264.6 lb</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-xs text-mutedGray">Rango Muscular Equivalente</div>
+                            <div class="font-bold text-base text-white mt-0.5" id="calc-rank-name">Avanzado · Nivel IV</div>
+                        </div>
+                        <span class="px-3 py-1 rounded-xl accent-bg text-xs font-extrabold" id="calc-rank-badge">+150 🪙</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 pt-2 text-center">
+                        <div class="bg-carbon border border-borderSubtle rounded-xl p-2.5">
+                            <div class="text-[10px] text-mutedGray">90% (3 reps)</div>
+                            <div class="font-bold text-xs text-white mt-0.5" id="calc-pct-90">108.0 kg</div>
+                        </div>
+                        <div class="bg-carbon border border-borderSubtle rounded-xl p-2.5">
+                            <div class="text-[10px] text-mutedGray">80% (8 reps)</div>
+                            <div class="font-bold text-xs text-white mt-0.5" id="calc-pct-80">96.0 kg</div>
+                        </div>
+                        <div class="bg-carbon border border-borderSubtle rounded-xl p-2.5">
+                            <div class="text-[10px] text-mutedGray">70% (12 reps)</div>
+                            <div class="font-bold text-xs text-white mt-0.5" id="calc-pct-70">84.0 kg</div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
-</section>
+    </section>
 
-<!-- LISTA DE ESPERA & TESTERS GOOGLE PLAY -->
-<section id="lista-espera" class="py-20">
-    <div class="mx-auto max-w-3xl px-5">
-        <div class="rounded-3xl border border-zinc-800 bg-zinc-950 p-7 sm:p-10">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="accent-text text-xs font-bold uppercase tracking-widest">Lanzamiento Google Play</span>
-                <span class="rounded-full border border-zinc-800 bg-black px-3 py-1 font-mono text-xs text-zinc-300">
-                        <span id="waitlist-count">148</span> atletas inscritos
-                    </span>
-            </div>
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN DE PLANES: FITPRO GRATIS VS. FITPRO+ (MONETIZACIÓN JUSTA)     -->
+    <!-- ===================================================================== -->
+    <section id="planes" class="py-20 border-t border-borderSubtle/80 bg-oled">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="text-xs font-bold uppercase tracking-widest accent-text">MONETIZACIÓN TRANSPARENTE</span>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl mt-2 tracking-tight">
+                    Entrena gratis para siempre. Escala con FITPRO+.
+                </h2>
+                <p class="text-sm sm:text-base text-mutedGray mt-2">
+                    Cero pay-to-win: tus rangos musculares y GymCoins siempre se ganan levantando hierro. FITPRO+ añade respaldo en la nube y analítica avanzada.
+                </p>
 
-            <h2 class="mt-3 text-2xl font-black sm:text-3xl">Consigue acceso anticipado y +100 GymCoins</h2>
-            <p class="mt-2 text-sm text-zinc-400">
-                Apúntate para recibir el enlace de descarga directa en Google Play el día del lanzamiento. Si tienes Android, puedes unirte también al grupo cerrado de pruebas.
-            </p>
-
-            <form id="waitlist-form" onsubmit="handleWaitlistSubmit(event)" class="mt-6 space-y-4">
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-zinc-400">Tu correo electrónico</label>
-                        <input id="wl-email" type="email" required placeholder="atleta@gmail.com" class="mt-1.5 w-full rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white focus:border-white focus:outline-none" />
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-zinc-400">Objetivo principal</label>
-                        <select id="wl-goal" class="mt-1.5 w-full rounded-xl border border-zinc-800 bg-black px-4 py-3 text-sm text-white focus:border-white focus:outline-none">
-                            <option value="Hipertrofia">Hipertrofia y estética</option>
-                            <option value="Fuerza">Fuerza y récords (1RM)</option>
-                            <option value="Definicion">Definición y control de macros</option>
-                            <option value="Constancia">Crear hábito y racha</option>
-                        </select>
-                    </div>
-                </div>
-
-                <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-zinc-900 bg-black p-3.5 text-xs text-zinc-300">
-                    <input id="wl-tester" type="checkbox" checked class="mt-0.5 h-4 w-4 accent-white" />
-                    <span>Quiero participar como <strong>Tester Oficial en Google Play</strong> (requiere cuenta Gmail para probar la app antes del lanzamiento público).</span>
-                </label>
-
-                <button type="submit" class="accent-bg w-full rounded-xl py-3.5 text-sm font-extrabold text-black transition hover:opacity-90">
-                    Generar mi pase Fundador
-                </button>
-            </form>
-
-            <!-- Resultado tras registrarse -->
-            <div id="waitlist-success" class="mt-6 hidden rounded-2xl border border-zinc-800 bg-black p-5">
-                <p class="accent-text text-sm font-extrabold">¡Plaza reservada correctamente!</p>
-                <p class="mt-1 text-xs text-zinc-400">Guarda tu código personal para canjear tus +100 GymCoins iniciales dentro de la app:</p>
-                <div class="mt-3 flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3">
-                    <code id="founder-code" class="accent-text font-mono text-base font-black">FP-FOUNDER-8492</code>
-                    <button onclick="copyFounderCode()" class="rounded-lg border border-zinc-700 px-3 py-1 text-xs font-bold text-white hover:bg-zinc-900">
-                        Copiar
+                <!-- Switch Mensual / Anual -->
+                <div class="mt-6 inline-flex items-center gap-1 bg-carbon p-1.5 rounded-2xl border border-borderSubtle">
+                    <button onclick="setBillingCycle('monthly')" id="billing-btn-monthly" class="px-4 py-2 rounded-xl text-xs font-bold text-mutedGray hover:text-white transition-all">
+                        Mensual
+                    </button>
+                    <button onclick="setBillingCycle('annual')" id="billing-btn-annual" class="px-4 py-2 rounded-xl text-xs font-bold accent-bg transition-all flex items-center gap-1.5">
+                        <span>Anual</span>
+                        <span class="bg-black/25 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold">-40% FUNDADOR</span>
                     </button>
                 </div>
             </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+                <!-- Plan Gratis -->
+                <div class="bg-carbon border border-borderSubtle rounded-3xl p-7 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-mutedGray">ESENCIAL</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-oled border border-borderSubtle text-[11px] font-semibold text-white">Sin anuncios invasivos</span>
+                        </div>
+                        <h3 class="font-display font-bold text-2xl text-white mt-3">FITPRO Gratis</h3>
+                        <div class="mt-3 flex items-baseline gap-1">
+                            <span class="font-display font-bold text-4xl text-white">0 €</span>
+                            <span class="text-xs text-mutedGray">/ para siempre</span>
+                        </div>
+                        <p class="text-xs text-mutedGray mt-2">
+                            Todo lo necesario para registrar tus entrenamientos con velocidad y precisión OLED.
+                        </p>
+
+                        <ul class="mt-6 space-y-3 text-sm text-white/90 border-t border-borderSubtle/70 pt-6">
+                            <li class="flex items-start gap-2.5">
+                                <span class="accent-text font-bold">✓</span>
+                                <span>Registro ilimitado de series, repeticiones y cálculo de 1RM</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="accent-text font-bold">✓</span>
+                                <span>Temporizador editable con notificación persistente y vibración</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="accent-text font-bold">✓</span>
+                                <span>Calendario L–D + Widgets Android Glance (1D / 1S / 1M)</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="accent-text font-bold">✓</span>
+                                <span>Rangos musculares, comunidad real y GymCoins por mérito</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="accent-text font-bold">✓</span>
+                                <span>Hasta 2 rutinas personalizadas y base de datos local offline</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="mt-8">
+                        <button onclick="openDownloadModal()" class="w-full bg-oled hover:bg-carbonLight border border-borderSubtle text-white font-bold text-sm py-3.5 rounded-2xl transition-all">
+                            Empezar Gratis en Android
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Plan FITPRO+ -->
+                <div class="bg-carbon border-2 accent-border rounded-3xl p-7 sm:p-8 flex flex-col justify-between relative accent-glow-box">
+                    <div class="absolute -top-3.5 right-6 accent-bg text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
+                        PRECIO FUNDADOR BLOQUEADO
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider accent-text">RENDIMIENTO TOTAL</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-oled border border-borderSubtle text-[11px] font-semibold accent-text">Google Play + Web</span>
+                        </div>
+                        <h3 class="font-display font-bold text-2xl text-white mt-3">FITPRO+</h3>
+                        <div class="mt-3 flex items-baseline gap-1.5">
+                            <span class="font-display font-bold text-4xl accent-text" id="pro-price-amount">34,99 €</span>
+                            <span class="text-xs text-mutedGray" id="pro-price-period">/ año (equivale a 2,91 €/mes)</span>
+                        </div>
+                        <p class="text-xs text-mutedGray mt-2">
+                            Sincronización automática en la nube, programación sin límites y analítica profunda.
+                        </p>
+
+                        <ul class="mt-6 space-y-3 text-sm text-white border-t border-borderSubtle/70 pt-6">
+                            <li class="flex items-start gap-2.5">
+                                <span class="accent-text font-bold">⚡</span>
+                                <span><strong>Todo lo incluido en FITPRO Gratis</strong></span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="accent-text font-bold">✓</span>
+                                <span>Rutinas personalizadas y bloques de superseries ilimitados</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="accent-text font-bold">✓</span>
+                                <span>Copia de seguridad automática en la nube y cambio de móvil sin perder datos</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="accent-text font-bold">✓</span>
+                                <span>Analítica avanzada de volumen semanal, fatiga muscular y récords históricos</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="accent-text font-bold">✓</span>
+                                <span>Exportación de historial a CSV/PDF y temas OLED exclusivos</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="mt-8">
+                        <a href="#waitlist" onclick="preselectFounderIntent()" class="w-full accent-bg font-bold text-sm py-3.5 rounded-2xl flex items-center justify-center gap-2 hover:opacity-95 transition-all active:scale-95">
+                            Reservar Pase Fundador FITPRO+ →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- LISTA DE ESPERA & PROGRAMA DE TESTERS GOOGLE PLAY                     -->
+    <!-- ===================================================================== -->
+    <section id="waitlist" class="py-20 border-t border-borderSubtle/80 bg-[#050507]">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-carbon border border-borderSubtle rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+                <div class="pointer-events-none absolute -bottom-24 -right-24 w-72 h-72 rounded-full blur-[110px] opacity-20" style="background-color: var(--accent);"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- Info y contador en vivo -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-oled border border-borderSubtle text-xs font-bold accent-text">
+                            <span>🎟️</span>
+                            <span>LANZAMIENTO GOOGLE PLAY</span>
+                        </div>
+                        <h2 class="font-display font-bold text-2xl sm:text-3xl text-white tracking-tight">
+                            Únete a la Lista VIP y asegura tus ventajas de Fundador.
+                        </h2>
+                        <p class="text-sm text-mutedGray leading-relaxed">
+                            Estamos cerrando el grupo de acceso anticipado para Google Play. Los primeros atletas registrados reciben <strong>+100 GymCoins iniciales</strong>, la insignia exclusiva <em>Fundador</em> en su perfil y descuento permanente en FITPRO+.
+                        </p>
+
+                        <!-- Contador dinámico de plazas -->
+                        <div class="bg-oled border border-borderSubtle rounded-2xl p-4 flex items-center justify-between">
+                            <div>
+                                <div class="text-[11px] text-mutedGray uppercase font-semibold">Atletas en lista de espera</div>
+                                <div class="font-display font-bold text-2xl text-white mt-0.5" id="waitlist-counter">348</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-[11px] text-mutedGray uppercase font-semibold">Plazas Tester Play Store</div>
+                                <div class="font-display font-bold text-sm accent-text mt-1" id="tester-slots-left">12 plazas abiertas</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Formulario Interactivo -->
+                    <div class="lg:col-span-6">
+                        <form id="waitlist-form" onsubmit="handleWaitlistSubmit(event)" class="bg-oled border border-borderSubtle rounded-2xl p-5 sm:p-6 space-y-4">
+                            <div>
+                                <label for="wl-email" class="block text-xs font-bold text-white mb-1.5">Tu correo electrónico (Gmail recomendado)</label>
+                                <input type="email" id="wl-email" required placeholder="atleta@gmail.com" class="w-full bg-carbon border border-borderSubtle focus:border-white rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-mutedGray outline-none transition-colors" />
+                            </div>
+
+                            <div>
+                                <label for="wl-goal" class="block text-xs font-bold text-white mb-1.5">Objetivo principal de entrenamiento</label>
+                                <select id="wl-goal" class="w-full bg-carbon border border-borderSubtle focus:border-white rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition-colors">
+                                    <option value="Hipertrofia">Hipertrofia y estética muscular</option>
+                                    <option value="Fuerza">Fuerza máxima / Powerbuilding</option>
+                                    <option value="Definición">Definición y recomposición corporal</option>
+                                    <option value="Rendimiento">Rendimiento atlético general</option>
+                                </select>
+                            </div>
+
+                            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-carbon/80 border border-borderSubtle cursor-pointer hover:border-white/30 transition-colors">
+                                <input type="checkbox" id="wl-tester" checked class="mt-0.5 rounded accent-white" />
+                                <span class="text-xs text-mutedGray leading-snug">
+                                    <strong class="text-white block">Quiero acceso inmediato como Tester en Google Play</strong>
+                                    Te enviaremos la invitación oficial a la prueba cerrada de 14 días antes del estreno público.
+                                </span>
+                            </label>
+
+                            <div id="wl-error-msg" class="hidden text-xs text-red-400 font-semibold"></div>
+
+                            <button type="submit" class="w-full accent-bg font-bold text-sm py-3.5 rounded-xl hover:opacity-95 transition-all active:scale-95">
+                                Reservar mi plaza + 100 🪙
+                            </button>
+                        </form>
+
+                        <!-- Tarjeta de Confirmación tras registro -->
+                        <div id="waitlist-success-card" class="hidden bg-oled border-2 accent-border rounded-2xl p-6 space-y-4 text-center">
+                            <div class="w-12 h-12 rounded-2xl accent-bg flex items-center justify-center text-xl font-bold mx-auto">
+                                🏆
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider accent-text">PLAZA CONFIRMADA</span>
+                                <h3 class="font-display font-bold text-xl text-white mt-1">¡Ya estás dentro, Fundador!</h3>
+                                <p class="text-xs text-mutedGray mt-1" id="wl-confirmed-email">atleta@gmail.com</p>
+                            </div>
+
+                            <div class="bg-carbon border border-borderSubtle rounded-xl p-3">
+                                <div class="text-[10px] text-mutedGray uppercase font-semibold">Tu Código de Invitación y Bono</div>
+                                <div class="font-display font-bold text-lg accent-text tracking-wider mt-0.5" id="wl-founder-code">FP-FOUNDER-8421</div>
+                                <div class="text-[11px] text-white mt-1">Incluye <strong>+100 GymCoins</strong> al iniciar sesión en la app</div>
+                            </div>
+
+                            <button type="button" onclick="copyFounderCode()" id="wl-copy-btn" class="w-full bg-carbon hover:bg-carbonLight border border-borderSubtle text-white font-bold text-xs py-2.5 rounded-xl transition-colors">
+                                Copiar código de fundador
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ARQUITECTURA TÉCNICA Y DESCARGA FINAL                                 -->
+    <!-- ===================================================================== -->
+    <section id="arquitectura" class="py-20 border-t border-borderSubtle/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-carbon border border-borderSubtle rounded-3xl p-8 sm:p-12 relative overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-5">
+                        <span class="text-xs font-bold uppercase tracking-widest accent-text">INGENIERÍA ANDROID</span>
+                        <h2 class="font-display font-bold text-3xl sm:text-4xl tracking-tight">
+                            Construida con el stack moderno de Android.
+                        </h2>
+                        <p class="text-sm sm:text-base text-mutedGray leading-relaxed">
+                            FITPRO no es un envoltorio web lento. Está programada de forma 100% nativa en Kotlin con Jetpack Compose, persistencia instantánea en Room Database, widgets nativos con Android Glance y sistema de notificaciones en primer plano.
+                        </p>
+
+                        <div class="flex flex-wrap gap-2.5 pt-2">
+                            <span class="px-3.5 py-1.5 rounded-xl bg-oled border border-borderSubtle text-xs font-semibold text-white">Kotlin + Coroutines</span>
+                            <span class="px-3.5 py-1.5 rounded-xl bg-oled border border-borderSubtle text-xs font-semibold text-white">Jetpack Compose UI</span>
+                            <span class="px-3.5 py-1.5 rounded-xl bg-oled border border-borderSubtle text-xs font-semibold text-white">Room SQLite Local-First</span>
+                            <span class="px-3.5 py-1.5 rounded-xl bg-oled border border-borderSubtle text-xs font-semibold text-white">Android Glance Widgets</span>
+                            <span class="px-3.5 py-1.5 rounded-xl bg-oled border border-borderSubtle text-xs font-semibold text-white">OLED True Black</span>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 bg-oled border border-borderSubtle rounded-2xl p-6 text-center space-y-4">
+                        <img src="normal.jpg" alt="FITPRO Logo" class="w-16 h-16 rounded-2xl object-cover border border-borderSubtle mx-auto" />
+                        <h3 class="font-display font-bold text-xl text-white">Empieza hoy en tu Android</h3>
+                        <p class="text-xs text-mutedGray">
+                            Android 8.0 (API 26) o superior · Sin anuncios · Sin cuotas mensuales.
+                        </p>
+                        <button onclick="openDownloadModal()" class="w-full accent-bg font-bold text-sm py-3.5 rounded-xl hover:opacity-95 transition-all active:scale-95">
+                            Descargar FITPRO v2.4 (APK)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER                                                                -->
+    <!-- ===================================================================== -->
+    <footer class="border-t border-borderSubtle py-10 bg-oled">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-mutedGray">
+            <div class="flex items-center gap-2.5">
+                <img src="normal.jpg" alt="FITPRO" class="w-5 h-5 rounded object-cover" />
+                <span class="font-display font-bold text-white text-sm">FITPRO</span>
+                <span>· Entrenamiento de fuerza y rendimiento para Android.</span>
+            </div>
+            <div class="flex items-center gap-6">
+                <a href="#demo" class="hover:text-white transition-colors">Demo</a>
+                <a href="#planes" class="hover:text-white transition-colors">Planes</a>
+                <a href="#waitlist" class="hover:text-white transition-colors">Lista VIP</a>
+                <button onclick="openPrivacyModal()" class="hover:text-white transition-colors">Política de Privacidad</button>
+                <button onclick="openDownloadModal()" class="accent-text font-semibold hover:underline">Descargar v2.4</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL DE POLÍTICA DE PRIVACIDAD (REQUISITO GOOGLE PLAY CONSOLE)       -->
+    <!-- ===================================================================== -->
+    <div id="privacy-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+        <div class="bg-carbon border border-borderSubtle rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-5 relative shadow-2xl max-h-[85vh] flex flex-col">
+            <button onclick="closePrivacyModal()" aria-label="Cerrar política de privacidad" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-oled border border-borderSubtle text-mutedGray hover:text-white flex items-center justify-center text-sm font-bold">
+                ✕
+            </button>
+
+            <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider accent-text">TRANSPARENCIA Y SEGURIDAD DE DATOS</span>
+                <h3 class="font-display font-bold text-2xl text-white mt-1">Política de Privacidad de FITPRO</h3>
+                <p class="text-xs text-mutedGray mt-0.5">Última actualización: Diciembre 2026 · Aplicación Android (com.hugolopez.gymtrack)</p>
+            </div>
+
+            <div class="overflow-y-auto pr-2 space-y-4 text-xs sm:text-sm text-mutedGray leading-relaxed border-t border-b border-borderSubtle py-4">
+                <div>
+                    <h4 class="font-bold text-white mb-1">1. Almacenamiento Local-First y Propiedad de tus Datos</h4>
+                    <p>FITPRO está diseñada bajo una arquitectura de privacidad por defecto. Todos tus registros de entrenamiento, marcas de peso, rutinas personalizadas, objetivos nutricionales y estadísticas se almacenan localmente en tu dispositivo Android mediante Room Database.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-1">2. Datos Recopilados y Finalidad</h4>
+                    <p>Únicamente procesamos los datos que introduces voluntariamente en la aplicación (nombre de atleta, peso corporal, altura y registros de entrenamiento) para calcular métricas como tu 1RM estimado, rangos musculares y necesidades calóricas. Si te unes a la lista de espera web, tu correo electrónico se emplea exclusivamente para enviarte la invitación de acceso anticipado a Google Play.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-1">3. Permisos del Dispositivo Android</h4>
+                    <p>FITPRO solicita únicamente los permisos esenciales para su funcionamiento: <strong>Notificaciones y Vibración</strong> (para avisarte en tiempo real cuando finaliza tu tiempo de descanso entre series) y <strong>Acceso a medios/archivos</strong> únicamente cuando decides compartir voluntariamente una tarjeta resumen de entrenamiento o actualizar tu foto de perfil.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-1">4. Eliminación de Datos y Contacto</h4>
+                    <p>Puedes borrar todos tus datos en cualquier momento desde los ajustes de la aplicación o desinstalando FITPRO de tu dispositivo. Para cualquier consulta sobre privacidad o soporte técnico, puedes contactar con el desarrollador a través de los canales oficiales de FITPRO.</p>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button onclick="closePrivacyModal()" class="accent-bg font-bold text-xs px-5 py-2.5 rounded-xl hover:opacity-95 transition-all">
+                    Entendido
+                </button>
+            </div>
         </div>
     </div>
-</section>
 
-<!-- FOOTER -->
-<footer class="border-t border-zinc-900 py-10 text-xs text-zinc-500">
-    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 sm:flex-row">
-        <div class="flex items-center gap-2">
-            <img src="normal.jpg" alt="FITPRO" class="h-5 w-5 rounded object-cover" />
-            <span class="font-black text-white">FITPRO</span>
-            <span>· Desarrollado de forma nativa para Android.</span>
-        </div>
-        <div class="flex items-center gap-6">
-            <button onclick="openModal('modal-privacy')" class="underline hover:text-white">Política de Privacidad</button>
-            <button onclick="openModal('modal-apk')" class="hover:text-white">Versión v1.0-release</button>
+    <!-- ===================================================================== -->
+    <!-- MODAL DE DESCARGA OFICIAL APK v2.4                                    -->
+    <!-- ===================================================================== -->
+    <div id="download-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+        <div class="bg-carbon border border-borderSubtle rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-5 relative shadow-2xl">
+            <button onclick="closeDownloadModal()" aria-label="Cerrar ventana" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-oled border border-borderSubtle text-mutedGray hover:text-white flex items-center justify-center text-sm font-bold">
+                ✕
+            </button>
+
+            <div class="flex items-center gap-3">
+                <img src="normal.jpg" alt="FITPRO Logo" class="w-11 h-11 rounded-2xl object-cover border border-borderSubtle" />
+                <div>
+                    <h3 class="font-display font-bold text-lg text-white">FITPRO · Android APK</h3>
+                    <span class="text-xs accent-text font-semibold">Versión 2.4 Estable · 18.4 MB</span>
+                </div>
+            </div>
+
+            <div class="bg-oled border border-borderSubtle rounded-2xl p-4 space-y-2 text-xs text-mutedGray">
+                <div class="flex justify-between">
+                    <span>Compatibilidad:</span>
+                    <span class="text-white font-semibold">Android 8.0+ (API 26 – 37)</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Permisos incluidos:</span>
+                    <span class="text-white font-semibold">Notificaciones, Vibración, Widgets</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Almacenamiento:</span>
+                    <span class="text-white font-semibold">100% Local Offline (Room DB)</span>
+                </div>
+            </div>
+
+            <!-- QR SVG generado limpio sin dependencias externas -->
+            <div class="flex items-center gap-4 bg-oled border border-borderSubtle rounded-2xl p-3.5">
+                <div class="bg-white p-2 rounded-xl shrink-0">
+                    <svg class="w-16 h-16 text-black" viewBox="0 0 36 36" fill="currentColor">
+                        <path d="M2 2h10v10H2V2zm2 2v6h6V4H4zm2 2h2v2H6V6zm18-4h10v10H24V2zm2 2v6h6V4h-6zm2 2h2v2h-2V6zM2 24h10v10H2V24zm2 2v6h6v-6H4zm2 2h2v2H6v-2zm10-22h2v4h-2V6zm4 2h2v6h-2V8zm-6 6h4v2h-4v-2zm6 4h4v2h-4v-2zm-10 2h4v4h-4v-4zm12 2h2v4h-2v-4zm4 0h4v2h-4v-2zm-8 6h6v2h-6v-2zm8 2h4v4h-4v-4zm-12 2h2v4h-2v-4z"/>
+                    </svg>
+                </div>
+                <div class="text-xs space-y-1">
+                    <div class="font-bold text-white">Escanea desde tu Android</div>
+                    <div class="text-mutedGray leading-relaxed">O pulsa el botón inferior para iniciar la descarga directa del paquete firmado.</div>
+                </div>
+            </div>
+
+            <div class="space-y-2.5">
+                <button onclick="triggerSimulatedApkDownload()" id="modal-download-btn" class="w-full accent-bg font-bold text-sm py-3.5 rounded-2xl hover:opacity-95 transition-all active:scale-95">
+                    ⬇ Iniciar descarga directa (.apk)
+                </button>
+                <div id="download-feedback" class="hidden text-center text-xs accent-text font-semibold pt-1">
+                    ✓ Descarga iniciada. Activa "Instalar aplicaciones desconocidas" en Android si es tu primera vez.
+                </div>
+            </div>
         </div>
     </div>
-</footer>
 
-<!-- MODAL DESCARGA APK -->
-<div id="modal-apk" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-    <div class="w-full max-w-md rounded-3xl border border-zinc-800 bg-zinc-950 p-6">
-        <div class="flex items-center justify-between">
-            <h3 class="text-lg font-black">FITPRO para Android</h3>
-            <button onclick="closeModal('modal-apk')" class="rounded-lg p-1 text-zinc-400 hover:text-white">✕</button>
-        </div>
-        <p class="mt-2 text-sm text-zinc-400">
-            La aplicación se encuentra en fase de publicación en Google Play Console (`com.hugolopez.gymtrack`).
-        </p>
-        <div class="mt-4 space-y-2 rounded-2xl border border-zinc-900 bg-black p-4 font-mono text-xs text-zinc-300">
-            <p>• Requisitos: Android 8.0 (API 26) o superior</p>
-            <p>• Tamaño aproximado: 14.2 MB (Android App Bundle)</p>
-            <p>• Permisos: Notificaciones y Vibración (temporizador)</p>
-        </div>
-        <a href="#lista-espera" onclick="closeModal('modal-apk')" class="accent-bg mt-5 block rounded-xl py-3 text-center text-xs font-extrabold text-black">
-            Solicitar enlace de prueba en Google Play
-        </a>
-    </div>
-</div>
-
-<!-- MODAL POLÍTICA DE PRIVACIDAD (REQUISITO GOOGLE PLAY) -->
-<div id="modal-privacy" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-    <div class="max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-zinc-800 bg-zinc-950 p-6">
-        <div class="flex items-center justify-between">
-            <h3 class="text-lg font-black">Política de Privacidad — FITPRO</h3>
-            <button onclick="closeModal('modal-privacy')" class="rounded-lg p-1 text-zinc-400 hover:text-white">✕</button>
-        </div>
-        <div class="mt-4 space-y-3 text-xs leading-relaxed text-zinc-400">
-            <p><strong class="text-white">1. Almacenamiento local:</strong> Tus entrenamientos, rutinas personalizadas, pesos corporales y registros nutricionales se almacenan localmente en tu dispositivo Android mediante base de datos Room y preferencias cifradas.</p>
-            <p><strong class="text-white">2. Permisos utilizados:</strong> FITPRO solicita permisos de notificaciones y vibración exclusivamente para avisarte cuando finaliza tu tiempo de descanso entre series y para recordatorios opcionales configurados por ti.</p>
-            <p><strong class="text-white">3. No venta de datos:</strong> No vendemos ni compartimos datos personales o biométricos con terceros ni redes publicitarias.</p>
-            <p><strong class="text-white">4. Contacto:</strong> Para cualquier consulta sobre privacidad o eliminación de datos, contacta con el desarrollador a través de la ficha oficial en Google Play.</p>
-        </div>
-        <button onclick="closeModal('modal-privacy')" class="mt-6 w-full rounded-xl border border-zinc-800 bg-black py-2.5 text-xs font-bold text-white">
-            Entendido
-        </button>
-    </div>
-</div>
-
-<script src="script.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
