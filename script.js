@@ -199,7 +199,6 @@ function recalculate1RM() {
     document.getElementById('calc-weight-label').textContent = `${weight} ${unitSuffix}`;
     document.getElementById('calc-reps-label').textContent = `${reps} ${reps === 1 ? 'rep' : 'reps'}`;
 
-    // Fórmula Epley: 1RM = peso * (1 + reps / 30)
     const oneRm = reps === 1 ? weight : weight * (1 + reps / 30);
     const oneRmKg = calcUnit === 'KG' ? oneRm : oneRm / 2.20462;
     const oneRmLb = calcUnit === 'LB' ? oneRm : oneRm * 2.20462;
@@ -213,7 +212,6 @@ function recalculate1RM() {
     document.getElementById('calc-pct-80').textContent = `${(oneRm * 0.8).toFixed(1)} ${unitSuffix}`;
     document.getElementById('calc-pct-70').textContent = `${(oneRm * 0.7).toFixed(1)} ${unitSuffix}`;
 
-    // Rango equivalente según 1RM en KG
     const rankNameEl = document.getElementById('calc-rank-name');
     const rankBadgeEl = document.getElementById('calc-rank-badge');
     if (oneRmKg >= 140) {
@@ -254,13 +252,16 @@ function triggerSimulatedApkDownload() {
     fb.classList.remove('hidden');
 }
 
-// Cerrar modal al tocar fuera
 document.getElementById('download-modal').addEventListener('click', function (e) {
     if (e.target === this) closeDownloadModal();
 });
 
 // 9. PLANES MENSUAL / ANUAL (FITPRO+)
+let selectedBillingCycle = 'annual';
+let selectedFounderPlan = false;
+
 function setBillingCycle(cycle) {
+    selectedBillingCycle = cycle;
     const btnMonthly = document.getElementById('billing-btn-monthly');
     const btnAnnual = document.getElementById('billing-btn-annual');
     const priceEl = document.getElementById('pro-price-amount');
@@ -280,13 +281,15 @@ function setBillingCycle(cycle) {
 }
 
 function preselectFounderIntent() {
+    selectedFounderPlan = true;
     const emailInput = document.getElementById('wl-email');
     if (emailInput) {
         setTimeout(() => emailInput.focus(), 400);
     }
 }
 
-// 10. LISTA DE ESPERA & REGISTRO DE TESTERS (PERSISTENCIA EN LOCALSTORAGE)
+// 10. LISTA DE ESPERA & ENVÍO REAL DE RESERVAS A h.lopez.soldado@gmail.com
+const OWNER_EMAIL = 'h.lopez.soldado@gmail.com';
 const WAITLIST_STORAGE_KEY = 'fitpro_waitlist_registration_v1';
 let baseWaitlistCount = 348;
 
@@ -302,8 +305,10 @@ function initWaitlistState() {
     } catch (_) {}
 }
 
-function handleWaitlistSubmit(e) {
+async function handleWaitlistSubmit(e) {
     e.preventDefault();
+    const formEl = document.getElementById('waitlist-form');
+    const submitBtn = formEl.querySelector('button[type="submit"]');
     const emailEl = document.getElementById('wl-email');
     const goalEl = document.getElementById('wl-goal');
     const testerEl = document.getElementById('wl-tester');
@@ -319,24 +324,60 @@ function handleWaitlistSubmit(e) {
 
     const randomDigits = Math.floor(1000 + Math.random() * 9000);
     const founderCode = `FP-FOUNDER-${randomDigits}`;
+    const planLabel = selectedFounderPlan
+        ? `Pase Fundador FITPRO+ (${selectedBillingCycle === 'annual' ? 'Anual 34,99 €' : 'Mensual 4,99 €'})`
+        : 'Lista VIP / Acceso Anticipado';
 
-    const payload = {
-        email: email,
-        goal: goalEl.value,
-        wantsGooglePlayTest: testerEl.checked,
-        code: founderCode,
-        timestamp: Date.now()
-    };
+    const originalBtnText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Enviando reserva...';
 
     try {
-        localStorage.setItem(WAITLIST_STORAGE_KEY, JSON.stringify(payload));
-    } catch (_) {}
+        const response = await fetch(`https://formsubmit.co/ajax/${OWNER_EMAIL}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+                _subject: `Nueva reserva FITPRO: ${email}`,
+                _replyto: email,
+                Correo_Atleta: email,
+                Objetivo: goalEl.value,
+                Plan_Interes: planLabel,
+                Quiere_Tester_Google_Play: testerEl.checked ? 'Sí (añadir a prueba cerrada)' : 'No',
+                Codigo_Fundador_Asignado: founderCode
+            })
+        });
 
-    document.getElementById('waitlist-counter').textContent = String(baseWaitlistCount + 1);
-    if (testerEl.checked) {
-        document.getElementById('tester-slots-left').textContent = '11 plazas abiertas';
+        if (!response.ok) {
+            throw new Error('Error al enviar la solicitud');
+        }
+
+        const payload = {
+            email: email,
+            goal: goalEl.value,
+            plan: planLabel,
+            wantsGooglePlayTest: testerEl.checked,
+            code: founderCode,
+            timestamp: Date.now()
+        };
+
+        try {
+            localStorage.setItem(WAITLIST_STORAGE_KEY, JSON.stringify(payload));
+        } catch (_) {}
+
+        document.getElementById('waitlist-counter').textContent = String(baseWaitlistCount + 1);
+        if (testerEl.checked) {
+            document.getElementById('tester-slots-left').textContent = '11 plazas abiertas';
+        }
+        showWaitlistConfirmation(email, founderCode);
+    } catch (err) {
+        errorEl.textContent = 'No se pudo enviar la reserva ahora mismo. Revisa tu conexión e inténtalo de nuevo.';
+        errorEl.classList.remove('hidden');
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalBtnText;
     }
-    showWaitlistConfirmation(email, founderCode);
 }
 
 function showWaitlistConfirmation(email, code) {
@@ -349,12 +390,14 @@ function showWaitlistConfirmation(email, code) {
 
 function copyFounderCode() {
     const codeText = document.getElementById('wl-founder-code').textContent;
-    const tempInput = document.createElement('input');
-    tempInput.value = codeText;
-    document.body.appendChild(tempInput);
-    tempInput.select();
-    document.execCommand('copy');
-    document.body.removeChild(tempInput);
+    navigator.clipboard.writeText(codeText).catch(() => {
+        const tempInput = document.createElement('input');
+        tempInput.value = codeText;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+    });
 
     const btn = document.getElementById('wl-copy-btn');
     btn.textContent = '✓ Código copiado al portapapeles';
