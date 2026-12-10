@@ -1,2 +1,2 @@
 # FITPRO — Web Oficial
-Visita la página web en: https://hlopezsoldado.github.io/fitpro-web/
+Visita la página web https://hlopezsoldado.github.io/fitpro-web/
